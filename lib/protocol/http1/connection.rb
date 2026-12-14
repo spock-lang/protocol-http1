@@ -969,7 +969,7 @@ module Protocol
 				# line that concludes the header fields.  A client MUST ignore any
 				# Content-Length or Transfer-Encoding header fields received in
 				# such a message.
-				if method == HTTP::Methods::CONNECT and status == 200
+				if method == HTTP::Methods::CONNECT and status >= 200 and status < 300
 					return read_tunnel_body
 				end
 				
