@@ -34,7 +34,8 @@ module Protocol
 		# HTTP/1.x request line parser:
 		TOKEN = /[!#$%&'*+\-\.\^_`|~0-9a-zA-Z]+/.freeze
 		VALID_METHOD = /\A#{TOKEN}\z/.freeze
-		REQUEST_LINE = /\A(#{TOKEN}) ([^\s]+) (HTTP\/\d.\d)\z/.freeze
+		REQUEST_LINE = /\A(#{TOKEN}) ([^\s]+) (HTTP\/\d\.\d)\z/.freeze
+		RESPONSE_LINE = /\A(HTTP\/\d\.\d) (\d{3})(?: (.*))?\z/.freeze
 		
 		# HTTP/1.x header parser:
 		FIELD_NAME = TOKEN
@@ -471,11 +472,13 @@ module Protocol
 			# @returns [Tuple(String, Integer, String)] the version, status, and reason of the response.
 			# @raises [EOFError] if the connection is closed.
 			def read_response_line
-				version, status, reason = read_line.split(/\s+/, 3)
+				line = read_line
 				
-				status = Integer(status)
-				
-				return version, status, reason
+				if match = line.match(RESPONSE_LINE)
+					return match[1], Integer(match[2], 10), match[3]
+				else
+					raise ProtocolError, "Invalid response line: #{line.inspect}"
+				end
 			end
 			
 			# Indicates whether the status code is an interim status code.
